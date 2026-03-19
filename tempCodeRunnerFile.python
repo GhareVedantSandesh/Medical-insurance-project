@@ -1,0 +1,67 @@
+import numpy as np
+
+# Sigmoid activation function and its derivative
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def sigmoid_derivative(x):
+    return x * (1 - x)
+
+# Training dataset (XOR Problem)
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])  # Inputs
+y = np.array([[0], [1], [1], [0]])  # Expected outputs
+
+# Initialize weights and biases randomly
+np.random.seed(1)
+
+input_layer_neurons = 2  # Input layer
+hidden_layer_neurons = 2  # Hidden layer
+output_neurons = 1  # Output layer
+
+# Randomly initialize weights and biases
+W1 = np.random.uniform(size=(input_layer_neurons, hidden_layer_neurons))  # Weights for input to hidden
+b1 = np.random.uniform(size=(1, hidden_layer_neurons))  # Bias for hidden layer
+W2 = np.random.uniform(size=(hidden_layer_neurons, output_neurons))  # Weights for hidden to output
+b2 = np.random.uniform(size=(1, output_neurons))  # Bias for output layer
+
+# Training process
+epochs = 10000
+learning_rate = 0.1
+
+for epoch in range(epochs):
+    # ** Forward Propagation **
+    Z1 = np.dot(X, W1) + b1  # Compute weighted sum for hidden layer
+    A1 = sigmoid(Z1)  # Apply activation function
+    Z2 = np.dot(A1, W2) + b2  # Compute weighted sum for output layer
+    A2 = sigmoid(Z2)  # Apply activation function (final output)
+
+    # ** Compute Error **
+    error = y - A2
+    loss = np.mean(np.square(error))  # Mean Squared Error (MSE)
+
+    # ** Backward Propagation **
+    dA2 = error * sigmoid_derivative(A2)  # Derivative of loss w.r.t output
+    dW2 = np.dot(A1.T, dA2)  # Gradient for W2
+    db2 = np.sum(dA2, axis=0, keepdims=True)  # Gradient for b2
+    dA1 = np.dot(dA2, W2.T) * sigmoid_derivative(A1)  # Backpropagate to hidden layer
+    dW1 = np.dot(X.T, dA1)  # Gradient for W1
+    db1 = np.sum(dA1, axis=0, keepdims=True)  # Gradient for b1
+
+    # ** Update Weights and Biases **
+    W2 += learning_rate * dW2
+    b2 += learning_rate * db2
+    W1 += learning_rate * dW1
+    b1 += learning_rate * db1
+
+    # Print loss every 1000 epochs
+    if epoch % 1000 == 0:
+        print(f"Epoch {epoch}, Loss: {loss:.6f}")
+
+# ** Final Predictions **
+print("\nFinal Predictions:")
+for i in range(len(X)):
+    z1 = np.dot(X[i], W1) + b1
+    a1 = sigmoid(z1)
+    z2 = np.dot(a1, W2) + b2
+    a2 = sigmoid(z2)
+    print(f"Input: {X[i]}, Predicted Output: {a2[0][0]:.4f}")
